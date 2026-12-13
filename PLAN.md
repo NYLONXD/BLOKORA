@@ -54,7 +54,7 @@ Tick the box when it's done.
 - `MoveResult`: placed cells, cleared rows/cols, points breakdown, combo, game over — the UI uses it to drive animations.
 - **Done when:** compiles; no Compose or Android types in `domain/`.
 
-### [ ] Step 4 — Unit tests (gate for Phase 2)
+### [x] Step 4 — Unit tests (gate for Phase 2)
 Tests for: valid placement · invalid placement · overlap · out-of-bounds (every edge) · row clear · column clear · simultaneous row + column clear (intersection cell) · multi-row clear · score calculation · combo build-up and reset · game-over detection · block generation (determinism with seed, weights, "at least one fits").
 - **Done when:** `gradlew testDebugUnitTest` is green. No UI work until it is.
 
