@@ -69,10 +69,12 @@ Tests for: valid placement · invalid placement · overlap · out-of-bounds (eve
 - Reusable components: `PrimaryButton`, `IconButton` with press feedback, `StatTile`, `ScoreLabel`.
 - **Done when:** a preview screen shows all tokens and the logo in both themes.
 
-### [ ] Step 6 — ViewModel, state and DI
+### [x] Step 6 — ViewModel, state and DI
 - `AppContainer` (manual DI) created in `BlokoraApplication`.
-- `GameViewModel`: `StateFlow<GameUiState>`; events `onDragStart`, `onDragMove`, `onDrop`, `onPause`, `onResume`, `onRestart`.
-- Survives rotation and process death (current game saved via `SavedStateHandle`/DataStore).
+- `GameViewModel`: `StateFlow<GameUiState>`; events `onDragStart`, `onDragMove`, `onDragEnd`, `onDragCancel`, `pause`, `resume`, `restart`, `toggleSound`.
+- `PlacementSnapper` (domain): nearest-cell snapping with a short "magnet" to a valid neighbour.
+- Survives rotation (ViewModel) and process death (game saved to DataStore after every move; the "new game" navigation flag is consumed through `SavedStateHandle`).
+- Pulled forward from Step 10: the DataStore repositories (`GamePreferences`, `StatisticsRepository`, `SavedGameRepository` + `GameStateCodec`) behind interfaces, with fakes for tests.
 - **Done when:** ViewModel tests pass (state after drop, invalid drop, restart).
 
 ### [ ] Step 7 — Game screen layout
