@@ -36,12 +36,13 @@ Tick the box when it's done.
 - `.gitignore`, `git init`.
 - **Done when:** `gradlew assembleDebug` succeeds and an empty Compose screen opens on the emulator.
 
-### [ ] Step 2 — Domain models
+### [x] Step 2 — Domain models
 - `Position(row, col)`.
-- `BlockShape`: list of cell offsets, width/height, colour slot, id. Immutable.
-- `ShapeCatalog`: dot, domino, I3/I4/I5 (both orientations), L/J (rotations), T, S/Z, 2×2, 3×3, small and large corners — each with a spawn weight.
-- `GameBoard`: immutable 8×8 grid (flat `IntArray`, 0 = empty, >0 = colour), `get`, `isEmpty`, `withCells(...)`, `withCleared(rows, cols)`.
-- `GameState`: board, tray (3 nullable slots), score, combo streak, moves, isGameOver.
+- `BlockShape`: normalized row-major cell offsets, width/height, colour slot, id, `rotatedClockwise()`, `fromPattern("#.", "##")`. Immutable.
+- `ShapeCatalog.classic`: dot, I2–I5, 2×2, 3×3, 2×3 slab, small and large corners, L, J, T, S, Z. Rotations are generated; each family's weight is split across its rotations. 6 colours, one per family kind.
+- `GameBoard`: immutable grid (flat private `IntArray`, 0 = empty, >0 = colour), `get`, `isEmpty`, `isRowFull`/`isColumnFull`, `withCells(...)`, `withCleared(rows, cols)`, `toCellArray`/`fromCellArray` for saving, `fromRows(...)` for tests.
+- `GameState`: board, tray (3 nullable slots), score, combo streak, moves since last clear, best combo, lines cleared, moves, isGameOver.
+- 29 model tests (`domain/model/*Test.kt`).
 - **Done when:** module compiles; models are pure Kotlin with no Android imports.
 
 ### [ ] Step 3 — Engine components
