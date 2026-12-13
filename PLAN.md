@@ -84,7 +84,7 @@ Tests for: valid placement · invalid placement · overlap · out-of-bounds (eve
 - Responsive: board size = min(available width, share of height); works from small phones to tablets.
 - **Done when:** the screen renders correctly on small, medium and large emulators.
 
-### [ ] Step 8 — Drag and drop
+### [x] Step 8 — Drag and drop
 - Drag starts from a tray piece; the piece grows to board-cell size and lifts above the finger so the thumb doesn't cover it.
 - Touch position → board coordinates using the board's measured bounds; snap to nearest cell.
 - Ghost preview: translucent fill when valid, red tint/outline when invalid; highlight rows/columns that would clear.

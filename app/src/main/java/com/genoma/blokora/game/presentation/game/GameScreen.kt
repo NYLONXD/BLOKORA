@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -70,6 +71,8 @@ fun GameScreen(
     val colors = BlokoraTheme.colors
     val boardGeometry = remember { BoardGeometry() }
     val trayGeometry = remember { TrayGeometry() }
+    val scope = rememberCoroutineScope()
+    val drag = remember(actions) { DragController(actions, boardGeometry, trayGeometry, scope) }
 
     Box(
         modifier = modifier
@@ -105,17 +108,21 @@ fun GameScreen(
                 Spacer(Modifier.height(20.dp))
                 TrayView(
                     tray = state.tray,
-                    draggingSlot = state.draggingSlot,
+                    draggingSlot = drag.activeSlot,
                     trayCellSize = trayCellPx,
                     geometry = trayGeometry,
                     modifier = Modifier
                         .width(layout.board)
                         .height(layout.tray),
+                    slotModifier = { slot ->
+                        Modifier.dragSource(slot, state.tray[slot], drag) { trayGeometry.slotOrigins[slot] }
+                    },
                 )
                 Spacer(Modifier.weight(0.6f))
                 Spacer(Modifier.height(20.dp))
             }
         }
+        DragLayer(drag, blocked = state.preview?.isValid == false)
     }
 }
 

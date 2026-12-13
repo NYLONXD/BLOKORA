@@ -22,8 +22,9 @@ import com.genoma.blokora.game.presentation.theme.BlokoraTheme
 /** Tray pieces are drawn at this fraction of a board cell. */
 const val TRAY_CELL_FRACTION = 0.5f
 
-/** Centres of the tray slots in root coordinates, written on layout. */
+/** Tray slot positions in root coordinates, written on layout. */
 class TrayGeometry {
+    val slotOrigins: Array<Offset> = Array(GameState.TRAY_SIZE) { Offset.Zero }
     val slotCenters: Array<Offset> = Array(GameState.TRAY_SIZE) { Offset.Zero }
 }
 
@@ -56,7 +57,11 @@ fun TrayView(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()
-                    .onGloballyPositioned { geometry.slotCenters[slot] = it.boundsInRoot().center }
+                    .onGloballyPositioned {
+                        val bounds = it.boundsInRoot()
+                        geometry.slotOrigins[slot] = bounds.topLeft
+                        geometry.slotCenters[slot] = bounds.center
+                    }
                     .semantics { contentDescription = description }
                     .then(slotModifier(slot)),
             ) {
