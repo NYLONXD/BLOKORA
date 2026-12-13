@@ -2,10 +2,10 @@ package com.genoma.blokora.game.data
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 /** Lifetime statistics shown on the home screen. */
@@ -33,19 +33,21 @@ class DataStoreStatisticsRepository(private val dataStore: DataStore<Preferences
     override val stats: Flow<PlayerStats> = dataStore.safeData().map(::read).distinctUntilChanged()
 
     override suspend fun recordGame(record: GameRecord): PlayerStats {
-        var before = PlayerStats()
-        dataStore.edit { prefs ->
-            before = read(prefs)
-            prefs[BEST_SCORE] = maxOf(before.bestScore, record.score)
-            prefs[GAMES_PLAYED] = before.gamesPlayed + 1
-            prefs[LINES_CLEARED] = before.totalLinesCleared + record.linesCleared
-            prefs[BEST_COMBO] = maxOf(before.bestCombo, record.bestCombo)
+        var before: PlayerStats? = null
+        // Read and write in one transaction, so two quick records can't lose one another.
+        val written = dataStore.safeEdit { prefs ->
+            val current = read(prefs)
+            before = current
+            prefs[BEST_SCORE] = maxOf(current.bestScore, record.score)
+            prefs[GAMES_PLAYED] = current.gamesPlayed + 1
+            prefs[LINES_CLEARED] = current.totalLinesCleared + record.linesCleared
+            prefs[BEST_COMBO] = maxOf(current.bestCombo, record.bestCombo)
         }
-        return before
+        return before.takeIf { written } ?: stats.first()
     }
 
     override suspend fun reset() {
-        dataStore.edit { it.clear() }
+        dataStore.safeEdit { it.clear() }
     }
 
     private fun read(prefs: Preferences) = PlayerStats(

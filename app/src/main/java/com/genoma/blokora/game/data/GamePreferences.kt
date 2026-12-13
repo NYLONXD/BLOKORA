@@ -3,7 +3,6 @@ package com.genoma.blokora.game.data
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
-import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -39,15 +38,15 @@ class DataStoreGamePreferences(private val dataStore: DataStore<Preferences>) : 
         .distinctUntilChanged()
 
     override suspend fun setSoundEnabled(enabled: Boolean) {
-        dataStore.edit { it[SOUND] = enabled }
+        dataStore.safeEdit { it[SOUND] = enabled }
     }
 
     override suspend fun setHapticsEnabled(enabled: Boolean) {
-        dataStore.edit { it[HAPTICS] = enabled }
+        dataStore.safeEdit { it[HAPTICS] = enabled }
     }
 
     override suspend fun setThemeMode(mode: ThemeMode) {
-        dataStore.edit { it[THEME] = mode.name }
+        dataStore.safeEdit { it[THEME] = mode.name }
     }
 
     private companion object {

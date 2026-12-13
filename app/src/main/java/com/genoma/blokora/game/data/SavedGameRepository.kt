@@ -2,7 +2,6 @@ package com.genoma.blokora.game.data
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.genoma.blokora.game.domain.model.GameState
 import kotlinx.coroutines.flow.Flow
@@ -33,11 +32,11 @@ class DataStoreSavedGameRepository(
 
     override suspend fun save(state: GameState) {
         val encoded = codec.encode(state)
-        dataStore.edit { it[GAME] = encoded }
+        dataStore.safeEdit { it[GAME] = encoded }
     }
 
     override suspend fun clear() {
-        dataStore.edit { it.remove(GAME) }
+        dataStore.safeEdit { it.remove(GAME) }
     }
 
     private companion object {

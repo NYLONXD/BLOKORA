@@ -103,11 +103,13 @@ Tests for: valid placement · invalid placement · overlap · out-of-bounds (eve
 
 ## Phase 3 — Feel, screens, persistence
 
-### [ ] Step 10 — Persistence
+### [x] Step 10 — Persistence
 - `GamePreferences` (DataStore): sound, haptics, theme.
 - `StatisticsRepository` (DataStore): best score, games played, total lines cleared, best combo.
 - Stats are recorded once per finished game.
 - **Done when:** values survive app restart; repository tests pass.
+- Also: corrupted files are replaced with defaults, and failed writes are skipped instead of
+  crashing. Repository tests run on real DataStore files and reopen them to stand in for a restart.
 
 ### [ ] Step 11 — Animations
 - Placement pop (short scale), line-clear sweep (cells shrink and fade in order), combo label ("Combo ×3"), score count-up, button press scale, game-over entrance.
