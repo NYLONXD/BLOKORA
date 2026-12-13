@@ -92,10 +92,12 @@ Tests for: valid placement · invalid placement · overlap · out-of-bounds (eve
 - One-handed comfort: large touch targets on tray slots, drag works from anywhere in the slot.
 - **Done when:** a full game can be played on the emulator with accurate snapping at the board edges.
 
-### [ ] Step 9 — Pause and game over
+### [x] Step 9 — Pause and game over
 - Pause sheet: Resume, Restart, Home.
 - Game-over screen: final score, best, improvement (+N or "New best!"), Play Again, Home.
 - **Done when:** every button navigates correctly; a game ends exactly when no tray piece fits.
+- Also: Back pauses / closes the menu / leaves a finished game; leaving the app (ON_STOP) pauses.
+  Home finishes the activity until the home screen arrives in Step 13 (the game is saved).
 
 ---
 

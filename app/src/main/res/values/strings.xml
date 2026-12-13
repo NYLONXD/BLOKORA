@@ -21,12 +21,15 @@
     <string name="resume">Resume</string>
     <string name="restart">Restart</string>
     <string name="home">Home</string>
+    <string name="pause_summary">Score %1$s · Best %2$s</string>
 
     <!-- Game over -->
     <string name="game_over">No more moves</string>
     <string name="new_best">New best!</string>
     <string name="improved_by">+%1$s over your best</string>
     <string name="to_beat_best">%1$s to beat your best</string>
+    <string name="matched_best">You matched your best</string>
+    <string name="best_value">Best %1$s</string>
     <string name="final_score">Final score</string>
     <string name="play_again">Play again</string>
     <string name="lines">Lines</string>

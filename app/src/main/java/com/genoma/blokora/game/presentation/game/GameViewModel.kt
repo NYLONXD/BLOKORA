@@ -86,6 +86,8 @@ class GameViewModel(
     override fun onDragStart(slot: Int): Boolean {
         val state = _uiState.value
         if (!state.isInteractive || state.draggingSlot != null) return false
+        // The last move can end the game a moment before the summary is ready.
+        if (game?.isGameOver == true) return false
         if (game?.tray?.getOrNull(slot) == null) return false
         _uiState.update { it.copy(draggingSlot = slot, preview = null) }
         feedback.pickUp()
@@ -209,7 +211,7 @@ class GameViewModel(
 
     override fun pause() {
         val state = _uiState.value
-        if (state.isLoading || state.gameOver != null) return
+        if (state.isLoading || state.gameOver != null || game?.isGameOver == true) return
         _uiState.update { it.copy(isPaused = true, draggingSlot = null, preview = null) }
     }
 

@@ -1,5 +1,6 @@
 package com.genoma.blokora.game.presentation.game
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -19,10 +20,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.genoma.blokora.game.domain.model.BlockShape
@@ -73,13 +77,31 @@ fun GameScreen(
     val trayGeometry = remember { TrayGeometry() }
     val scope = rememberCoroutineScope()
     val drag = remember(actions) { DragController(actions, boardGeometry, trayGeometry, scope) }
+    val overlayShown = state.isPaused || state.gameOver != null
+
+    // Leaving the app pauses the game, so it never runs on unseen.
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { actions.pause() }
+    // Back pauses a running game, closes the pause menu, and leaves a finished game.
+    BackHandler(enabled = !state.isLoading) {
+        when {
+            state.gameOver != null -> onHome()
+            state.isPaused -> actions.resume()
+            else -> actions.pause()
+        }
+    }
 
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(colors.background),
     ) {
-        BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
+        BoxWithConstraints(
+            Modifier
+                .fillMaxSize()
+                .safeDrawingPadding()
+                // Hidden from screen readers while a menu covers it.
+                .then(if (overlayShown) Modifier.clearAndSetSemantics { } else Modifier),
+        ) {
             val layout = GameLayout.of(maxWidth, maxHeight)
             val trayCellPx = with(LocalDensity.current) { (layout.board / 8).toPx() } * TRAY_CELL_FRACTION
 
@@ -123,6 +145,15 @@ fun GameScreen(
             }
         }
         DragLayer(drag, blocked = state.preview?.isValid == false)
+        PauseOverlay(
+            visible = state.isPaused && state.gameOver == null,
+            score = state.score,
+            best = state.displayBest,
+            onResume = actions::resume,
+            onRestart = actions::restart,
+            onHome = onHome,
+        )
+        GameOverOverlay(summary = state.gameOver, onPlayAgain = actions::restart, onHome = onHome)
     }
 }
 

@@ -13,7 +13,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             BlokoraTheme {
-                GameRoute(onHome = {})
+                // Until the home screen arrives (Step 13), Home leaves the app; the game is saved.
+                GameRoute(onHome = ::finish)
             }
         }
     }

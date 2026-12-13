@@ -191,6 +191,38 @@ class GameViewModelTest {
     }
 
     @Test
+    fun `a finished game can't be paused, and play again starts fresh without counting it twice`() {
+        savedGames.saved.value = GameState(board = TestBoards.onlyDotsFit(), tray = listOf(dot, i2, null), score = 150, moves = 30)
+        val vm = viewModel()
+        vm.drop(slot = 0, row = 0f, col = 0f)
+
+        vm.pause()
+        assertFalse(vm.uiState.value.isPaused)
+
+        vm.restart()
+
+        val state = vm.uiState.value
+        assertNull(state.gameOver)
+        assertTrue(state.isInteractive)
+        assertEquals(0, state.score)
+        assertEquals(1, stats.records.size)
+        assertTrue(vm.onDragStart(0))
+    }
+
+    @Test
+    fun `restart from the pause menu resumes play on a new board`() {
+        val vm = viewModel()
+        vm.drop(slot = 0, row = 0f, col = 0f)
+        vm.pause()
+
+        vm.restart()
+
+        assertFalse(vm.uiState.value.isPaused)
+        assertTrue(vm.uiState.value.board.isCompletelyEmpty)
+        assertTrue(vm.onDragStart(0))
+    }
+
+    @Test
     fun `restart counts the unfinished game and deals a new one`() {
         val vm = viewModel()
         vm.drop(slot = 0, row = 0f, col = 0f)
