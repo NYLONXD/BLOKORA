@@ -44,7 +44,7 @@ class GameViewModel(
     private val statistics: StatisticsRepository,
     private val preferences: GamePreferences,
     private val feedback: GameFeedback,
-) : ViewModel() {
+) : ViewModel(), GameActions {
 
     private val _uiState = MutableStateFlow(GameUiState())
     val uiState: StateFlow<GameUiState> = _uiState.asStateFlow()
@@ -83,7 +83,7 @@ class GameViewModel(
     // ---- Dragging -------------------------------------------------------------------------
 
     /** Picks up the piece in [slot]. Returns false when it can't be dragged right now. */
-    fun onDragStart(slot: Int): Boolean {
+    override fun onDragStart(slot: Int): Boolean {
         val state = _uiState.value
         if (!state.isInteractive || state.draggingSlot != null) return false
         if (game?.tray?.getOrNull(slot) == null) return false
@@ -96,7 +96,7 @@ class GameViewModel(
      * Updates the preview while dragging. [row] and [col] give the piece's top-left corner in
      * board cells (fractional, may be outside the board).
      */
-    fun onDragMove(slot: Int, row: Float, col: Float) {
+    override fun onDragMove(slot: Int, row: Float, col: Float) {
         val state = _uiState.value
         if (state.draggingSlot != slot) return
         val current = game ?: return
@@ -109,7 +109,7 @@ class GameViewModel(
     }
 
     /** Drops the dragged piece. Returns true if it was placed, false if it should fly back. */
-    fun onDragEnd(slot: Int): Boolean {
+    override fun onDragEnd(slot: Int): Boolean {
         val preview = _uiState.value.preview
         _uiState.update { it.copy(draggingSlot = null, preview = null) }
         if (preview == null || preview.slot != slot) return false
@@ -120,7 +120,7 @@ class GameViewModel(
         return place(slot, preview.origin)
     }
 
-    fun onDragCancel() {
+    override fun onDragCancel() {
         _uiState.update { it.copy(draggingSlot = null, preview = null) }
     }
 
@@ -201,23 +201,23 @@ class GameViewModel(
     // ---- Game controls --------------------------------------------------------------------
 
     /** Starts a new game. An unfinished game with moves still counts towards the statistics. */
-    fun restart() {
+    override fun restart() {
         val abandoned = game?.takeIf { !it.isGameOver && it.moves > 0 && !gameRecorded }
         startNewGame()
         if (abandoned != null) viewModelScope.launch { statistics.recordGame(abandoned.toRecord()) }
     }
 
-    fun pause() {
+    override fun pause() {
         val state = _uiState.value
         if (state.isLoading || state.gameOver != null) return
         _uiState.update { it.copy(isPaused = true, draggingSlot = null, preview = null) }
     }
 
-    fun resume() {
+    override fun resume() {
         _uiState.update { it.copy(isPaused = false) }
     }
 
-    fun toggleSound() {
+    override fun toggleSound() {
         val enabled = !_uiState.value.soundEnabled
         _uiState.update { it.copy(soundEnabled = enabled) }
         viewModelScope.launch { preferences.setSoundEnabled(enabled) }

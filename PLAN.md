@@ -77,7 +77,7 @@ Tests for: valid placement · invalid placement · overlap · out-of-bounds (eve
 - Pulled forward from Step 10: the DataStore repositories (`GamePreferences`, `StatisticsRepository`, `SavedGameRepository` + `GameStateCodec`) behind interfaces, with fakes for tests.
 - **Done when:** ViewModel tests pass (state after drop, invalid drop, restart).
 
-### [ ] Step 7 — Game screen layout
+### [x] Step 7 — Game screen layout
 - Header: score, best, pause, sound toggle.
 - Board drawn on one `Canvas` (grid, placed blocks with rounded corners and subtle shading).
 - Tray with three slots, pieces scaled to fit.
