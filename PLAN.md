@@ -45,7 +45,7 @@ Tick the box when it's done.
 - 29 model tests (`domain/model/*Test.kt`).
 - **Done when:** module compiles; models are pure Kotlin with no Android imports.
 
-### [ ] Step 3 — Engine components
+### [x] Step 3 — Engine components
 - `PlacementValidator`: `canPlace(board, shape, origin)` (bounds + overlap), `validOrigins(board, shape)`, `canPlaceAnywhere(board, shapes)`.
 - `LineClearEngine`: find all full rows **and** columns on the post-placement board first, then clear their union in one pass (so a cell at a row/column intersection is cleared once and counted correctly).
 - `ScoringConfig` + `ScoreManager`: 1 pt per placed cell, 10 pts per line, multi-line bonus, combo multiplier — all values in the config.
