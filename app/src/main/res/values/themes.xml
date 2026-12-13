@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Window background matches the Compose background so there is no flash at launch. -->
+    <color name="blokora_window_background">#FFF5F2ED</color>
+
+    <style name="Theme.Blokora" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/blokora_window_background</item>
+    </style>
+</resources>
