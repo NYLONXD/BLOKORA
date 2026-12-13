@@ -5,34 +5,64 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
 
-// Base palette. The full design system (block colours, typography, spacing) arrives in Step 5.
-private val LightColors = lightColorScheme(
-    primary = Color(0xFF3D5A80),
-    onPrimary = Color.White,
-    background = Color(0xFFF5F2ED),
-    onBackground = Color(0xFF1F2430),
-    surface = Color(0xFFFFFFFF),
-    onSurface = Color(0xFF1F2430),
-)
+private val LocalBlokoraColors = staticCompositionLocalOf { LightBlokoraColors }
+private val LocalBlokoraTypography = staticCompositionLocalOf { DefaultBlokoraTypography }
 
-private val DarkColors = darkColorScheme(
-    primary = Color(0xFF9DB4D3),
-    onPrimary = Color(0xFF15171C),
-    background = Color(0xFF15171C),
-    onBackground = Color(0xFFE8E6E1),
-    surface = Color(0xFF1E2128),
-    onSurface = Color(0xFFE8E6E1),
-)
+/** Entry point to the design tokens: `BlokoraTheme.colors`, `BlokoraTheme.type`. */
+object BlokoraTheme {
+    val colors: BlokoraColors
+        @Composable @ReadOnlyComposable get() = LocalBlokoraColors.current
+
+    val type: BlokoraTypography
+        @Composable @ReadOnlyComposable get() = LocalBlokoraTypography.current
+}
 
 @Composable
 fun BlokoraTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
-    MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
-        content = content,
-    )
+    val colors = if (darkTheme) DarkBlokoraColors else LightBlokoraColors
+    // Material components (switches, dialogs, ripples) follow the same palette.
+    val materialScheme = if (darkTheme) {
+        darkColorScheme(
+            primary = colors.accent,
+            onPrimary = colors.onAccent,
+            secondary = colors.highlight,
+            background = colors.background,
+            onBackground = colors.textPrimary,
+            surface = colors.surface,
+            onSurface = colors.textPrimary,
+            surfaceVariant = colors.surfaceMuted,
+            onSurfaceVariant = colors.textSecondary,
+            surfaceContainerHigh = colors.surface,
+            outline = colors.outline,
+            error = colors.invalid,
+        )
+    } else {
+        lightColorScheme(
+            primary = colors.accent,
+            onPrimary = colors.onAccent,
+            secondary = colors.highlight,
+            background = colors.background,
+            onBackground = colors.textPrimary,
+            surface = colors.surface,
+            onSurface = colors.textPrimary,
+            surfaceVariant = colors.surfaceMuted,
+            onSurfaceVariant = colors.textSecondary,
+            surfaceContainerHigh = colors.surface,
+            outline = colors.outline,
+            error = colors.invalid,
+        )
+    }
+    CompositionLocalProvider(
+        LocalBlokoraColors provides colors,
+        LocalBlokoraTypography provides DefaultBlokoraTypography,
+    ) {
+        MaterialTheme(colorScheme = materialScheme, content = content)
+    }
 }

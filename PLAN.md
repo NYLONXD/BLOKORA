@@ -62,7 +62,7 @@ Tests for: valid placement · invalid placement · overlap · out-of-bounds (eve
 
 ## Phase 2 — Playable game
 
-### [ ] Step 5 — Design system and logo
+### [x] Step 5 — Design system and logo
 - `BlokoraColors` (soft background, surfaces, one accent, 5–6 muted block colours), light and dark sets.
 - `BlokoraTypography`, `Spacing`, `Shapes`, elevation and shadow tokens.
 - `BlokoraLogo` composable: wordmark plus a geometric block mark, also used for the adaptive launcher icon.

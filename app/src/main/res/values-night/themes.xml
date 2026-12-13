@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="blokora_window_background">#FF15171C</color>
-
     <style name="Theme.Blokora" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/blokora_window_background</item>
     </style>
