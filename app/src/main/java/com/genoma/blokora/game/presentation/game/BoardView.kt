@@ -5,12 +5,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import com.genoma.blokora.game.R
 import com.genoma.blokora.game.domain.model.GameBoard
 import com.genoma.blokora.game.presentation.components.drawBlock
@@ -67,7 +70,16 @@ fun BoardView(
     ) {
         val padding = size.width * BOARD_PADDING_FRACTION
         val cell = (size.width - padding * 2) / board.size
-        drawRoundRect(colors.boardBackground, cornerRadius = CornerRadius(size.width * 0.045f))
+        val corner = CornerRadius(size.width * 0.045f)
+        drawRoundRect(colors.boardBackground, cornerRadius = corner)
+        val ring = 1.dp.toPx()
+        drawRoundRect(
+            color = colors.outline,
+            topLeft = Offset(ring / 2, ring / 2),
+            size = Size(size.width - ring, size.height - ring),
+            cornerRadius = corner,
+            style = Stroke(ring),
+        )
 
         val highlightColor = preview?.takeIf { it.isValid }?.let { colors.block(it.colorIndex) }
         val rows = preview?.completingRows.orEmpty()
@@ -78,11 +90,11 @@ fun BoardView(
                 val topLeft = Offset(padding + col * cell, padding + row * cell)
                 val value = board[row, col]
                 if (value == GameBoard.EMPTY || overlay.hidesCell(row, col)) {
-                    drawEmptyCell(colors.cellEmpty, topLeft, cell)
+                    drawEmptyCell(colors.cellEmpty, topLeft, cell, colors.cellRing)
                     continue
                 }
                 val inCompletingLine = highlightColor != null && (row in rows || col in cols)
-                drawBlock(if (inCompletingLine) highlightColor!! else colors.block(value), topLeft, cell)
+                drawBlock(if (inCompletingLine) highlightColor!! else colors.block(value), topLeft, cell, glow = colors.glow)
             }
         }
 
@@ -91,9 +103,9 @@ fun BoardView(
             for (position in preview.cells) {
                 val topLeft = Offset(padding + position.col * cell, padding + position.row * cell)
                 if (preview.isValid) {
-                    drawGhostCell(ghostColor, topLeft, cell, alpha = 0.5f)
+                    drawGhostCell(ghostColor, topLeft, cell, alpha = 0.35f, outlined = true)
                 } else {
-                    drawGhostCell(ghostColor, topLeft, cell, alpha = 0.22f, outlined = true)
+                    drawGhostCell(ghostColor, topLeft, cell, alpha = 0.2f, outlined = true)
                 }
             }
         }

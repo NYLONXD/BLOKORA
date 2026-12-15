@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.genoma.blokora.game.domain.model.ShapeCatalog
@@ -41,13 +42,14 @@ fun DesignCatalog(modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(Spacing.lg),
     ) {
         BlokoraLogo(modifier = Modifier.fillMaxWidth())
+        BlokoraLockup()
 
         Text("Blocks", style = type.title, color = colors.textPrimary)
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             for (index in 1..ShapeCatalog.COLOR_COUNT) {
-                Canvas(Modifier.size(40.dp)) { drawBlock(colors.block(index), Offset.Zero, size.width) }
+                Canvas(Modifier.size(40.dp)) { drawBlock(colors.block(index), Offset.Zero, size.width, glow = colors.glow) }
             }
-            Canvas(Modifier.size(40.dp)) { drawEmptyCell(colors.cellEmpty, Offset.Zero, size.width) }
+            Canvas(Modifier.size(40.dp)) { drawEmptyCell(colors.cellEmpty, Offset.Zero, size.width, colors.cellRing) }
         }
 
         Text("Interface", style = type.title, color = colors.textPrimary)
@@ -61,10 +63,16 @@ fun DesignCatalog(modifier: Modifier = Modifier) {
         }
 
         Text("Type", style = type.title, color = colors.textPrimary)
+        Text("Fill a line.", style = type.display, color = colors.textPrimary)
+        RainbowText("Watch it clear.", style = type.display)
         Text("12 480", style = type.score, color = colors.textPrimary)
         Text("Headline", style = type.headline, color = colors.textPrimary)
         Text("Body text for descriptions and settings.", style = type.body, color = colors.textSecondary)
         Text("LABEL", style = type.label, color = colors.textSecondary)
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            PixelTag("Block puzzle", dot = colors.blocks[2])
+            PixelTag("Combo ×3", color = Color.White, background = colors.combo)
+        }
 
         Text("Components", style = type.title, color = colors.textPrimary)
         PrimaryButton(text = "Play", onClick = {}, icon = BlokoraIcon.Play, modifier = Modifier.fillMaxWidth())
@@ -75,9 +83,13 @@ fun DesignCatalog(modifier: Modifier = Modifier) {
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.sm)) {
-            StatTile("Best", "12 480", Modifier.weight(1f))
-            StatTile("Games", "37", Modifier.weight(1f))
-            StatTile("Lines", "412", Modifier.weight(1f))
+            StatTile("Best", "12 480", Modifier.weight(1f), valueColor = colors.blocks[0])
+            StatTile("Games", "37", Modifier.weight(1f), valueColor = colors.blocks[2])
+            StatTile("Lines", "412", Modifier.weight(1f), valueColor = colors.blocks[1])
+        }
+        BlokoraCard(Modifier.fillMaxWidth()) {
+            Text("Card", style = type.title, color = colors.textPrimary)
+            Text("A surface with a hairline ring.", style = type.bodySmall, color = colors.textSecondary)
         }
     }
 }

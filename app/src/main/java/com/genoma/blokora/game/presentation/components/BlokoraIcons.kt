@@ -22,7 +22,10 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /** BLOKORA's own line icons, drawn on a 24-unit grid with rounded 2-unit strokes. */
-enum class BlokoraIcon { Pause, Play, SoundOn, SoundOff, Settings, Home, Restart, Back, Crown, Close }
+enum class BlokoraIcon {
+    Pause, Play, SoundOn, SoundOff, Settings, Home, Restart, Back, Crown, Close,
+    Profile, SignOut, Calendar, Shield, Chevron, Moon, Vibrate, Check,
+}
 
 @Composable
 fun Icon(
@@ -132,6 +135,69 @@ private fun DrawScope.drawIcon(icon: BlokoraIcon, tint: Color) {
         BlokoraIcon.Close -> {
             line(6f, 6f, 18f, 18f)
             line(18f, 6f, 6f, 18f)
+        }
+
+        BlokoraIcon.Profile -> {
+            drawCircle(tint, 3.8f * u, p(12f, 8.5f), style = stroke)
+            drawArc(tint, 200f, 140f, false, p(4.5f, 13.5f), Size(15f * u, 13f * u), style = stroke)
+        }
+
+        BlokoraIcon.SignOut -> {
+            drawPath(
+                path {
+                    moveTo(10f * u, 4.5f * u); lineTo(5.5f * u, 4.5f * u); lineTo(5.5f * u, 19.5f * u); lineTo(10f * u, 19.5f * u)
+                },
+                tint,
+                style = stroke,
+            )
+            line(10f, 12f, 19.5f, 12f)
+            drawPath(path { moveTo(16f * u, 8.5f * u); lineTo(19.5f * u, 12f * u); lineTo(16f * u, 15.5f * u) }, tint, style = stroke)
+        }
+
+        BlokoraIcon.Calendar -> {
+            drawRoundRect(tint, p(4f, 5.5f), Size(16f * u, 14.5f * u), CornerRadius(3f * u), style = stroke)
+            line(4f, 10f, 20f, 10f)
+            line(8.5f, 3.5f, 8.5f, 7f)
+            line(15.5f, 3.5f, 15.5f, 7f)
+            drawRoundRect(tint, p(13f, 13f), Size(3.5f * u, 3.5f * u), CornerRadius(0.8f * u))
+        }
+
+        BlokoraIcon.Shield -> {
+            val shield = path {
+                moveTo(12f * u, 3.5f * u); lineTo(19f * u, 6.5f * u); lineTo(19f * u, 11.5f * u)
+                cubicTo(19f * u, 16f * u, 15.8f * u, 19.2f * u, 12f * u, 20.5f * u)
+                cubicTo(8.2f * u, 19.2f * u, 5f * u, 16f * u, 5f * u, 11.5f * u)
+                lineTo(5f * u, 6.5f * u); close()
+            }
+            drawPath(shield, tint, style = stroke)
+            drawPath(path { moveTo(9f * u, 12f * u); lineTo(11.2f * u, 14.2f * u); lineTo(15f * u, 10f * u) }, tint, style = stroke)
+        }
+
+        BlokoraIcon.Chevron -> {
+            drawPath(path { moveTo(9.5f * u, 5.5f * u); lineTo(16f * u, 12f * u); lineTo(9.5f * u, 18.5f * u) }, tint, style = stroke)
+        }
+
+        BlokoraIcon.Moon -> {
+            val moon = path {
+                moveTo(19.5f * u, 14.5f * u)
+                cubicTo(15f * u, 16.5f * u, 9.5f * u, 13.5f * u, 9.5f * u, 8f * u)
+                cubicTo(9.5f * u, 6.6f * u, 9.8f * u, 5.4f * u, 10.4f * u, 4.3f * u)
+                cubicTo(6.6f * u, 5.3f * u, 4f * u, 8.6f * u, 4f * u, 12.5f * u)
+                cubicTo(4f * u, 17f * u, 7.6f * u, 20.5f * u, 12f * u, 20.5f * u)
+                cubicTo(15.3f * u, 20.5f * u, 18.2f * u, 18.1f * u, 19.5f * u, 14.5f * u)
+                close()
+            }
+            drawPath(moon, tint, style = stroke)
+        }
+
+        BlokoraIcon.Vibrate -> {
+            drawRoundRect(tint, p(8f, 4f), Size(8f * u, 16f * u), CornerRadius(2f * u), style = stroke)
+            line(4.5f, 9f, 4.5f, 15f)
+            line(19.5f, 9f, 19.5f, 15f)
+        }
+
+        BlokoraIcon.Check -> {
+            drawPath(path { moveTo(5f * u, 12.5f * u); lineTo(10f * u, 17.5f * u); lineTo(19f * u, 7f * u) }, tint, style = stroke)
         }
     }
 }

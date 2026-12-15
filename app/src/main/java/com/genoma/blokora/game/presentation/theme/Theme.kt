@@ -2,6 +2,7 @@ package com.genoma.blokora.game.presentation.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -27,7 +28,8 @@ fun BlokoraTheme(
     content: @Composable () -> Unit,
 ) {
     val colors = if (darkTheme) DarkBlokoraColors else LightBlokoraColors
-    // Material components (switches, dialogs, ripples) follow the same palette.
+    val type = DefaultBlokoraTypography
+    // Material components (switches, dialogs, ripples) follow the same palette and faces.
     val materialScheme = if (darkTheme) {
         darkColorScheme(
             primary = colors.accent,
@@ -39,7 +41,8 @@ fun BlokoraTheme(
             onSurface = colors.textPrimary,
             surfaceVariant = colors.surfaceMuted,
             onSurfaceVariant = colors.textSecondary,
-            surfaceContainerHigh = colors.surface,
+            surfaceContainerHigh = colors.surfaceMuted,
+            surfaceContainerHighest = colors.surfaceMuted,
             outline = colors.outline,
             error = colors.invalid,
         )
@@ -55,14 +58,22 @@ fun BlokoraTheme(
             surfaceVariant = colors.surfaceMuted,
             onSurfaceVariant = colors.textSecondary,
             surfaceContainerHigh = colors.surface,
+            surfaceContainerHighest = colors.surfaceMuted,
             outline = colors.outline,
             error = colors.invalid,
         )
     }
+    val materialType = Typography(
+        headlineSmall = type.headline.copy(fontSize = type.title.fontSize, lineHeight = type.title.lineHeight),
+        titleLarge = type.title,
+        bodyLarge = type.body,
+        bodyMedium = type.bodySmall,
+        labelLarge = type.button.copy(fontSize = type.bodySmall.fontSize),
+    )
     CompositionLocalProvider(
         LocalBlokoraColors provides colors,
-        LocalBlokoraTypography provides DefaultBlokoraTypography,
+        LocalBlokoraTypography provides type,
     ) {
-        MaterialTheme(colorScheme = materialScheme, content = content)
+        MaterialTheme(colorScheme = materialScheme, typography = materialType, content = content)
     }
 }

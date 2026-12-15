@@ -7,3 +7,5 @@ gradlew text eol=lf
 *.webp binary
 *.ogg binary
 *.wav binary
+*.ttf binary
+*.otf binary

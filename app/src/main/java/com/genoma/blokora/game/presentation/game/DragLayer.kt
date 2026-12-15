@@ -53,7 +53,14 @@ fun DragLayer(controller: DragController, blocked: Boolean, modifier: Modifier =
                 )
             }
         }
-        drawShape(shape, colors.block(shape.colorIndex), topLeft, cell, alpha = if (blocked) 0.45f else 1f)
+        drawShape(
+            shape = shape,
+            color = colors.block(shape.colorIndex),
+            topLeft = topLeft,
+            cellSize = cell,
+            alpha = if (blocked) 0.45f else 1f,
+            glow = if (blocked) 0f else colors.glow,
+        )
     }
 }
 

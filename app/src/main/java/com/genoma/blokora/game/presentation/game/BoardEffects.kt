@@ -100,7 +100,7 @@ class BoardEffects : BoardOverlay {
         val color = colors.block(event.colorIndex)
         for (position in event.placedCells) {
             if (board[position.row, position.col] == GameBoard.EMPTY) continue // cleared by this move
-            drawBlock(color, cellTopLeft(position, padding, cell), cell, scale = scale)
+            drawBlock(color, cellTopLeft(position, padding, cell), cell, scale = scale, glow = colors.glow)
         }
     }
 
@@ -118,6 +118,7 @@ class BoardEffects : BoardOverlay {
                 cellSize = cell,
                 alpha = 1f - gone,
                 scale = 1f - 0.6f * gone,
+                glow = colors.glow * (1f + flash),
             )
         }
     }

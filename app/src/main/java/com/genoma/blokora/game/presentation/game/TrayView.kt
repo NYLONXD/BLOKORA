@@ -74,7 +74,14 @@ fun TrayView(
                             x = (size.width - shape.width * cell) / 2f,
                             y = (size.height - shape.height * cell) / 2f,
                         )
-                        drawShape(shape, colors.block(shape.colorIndex), topLeft, cell, alpha = scale.coerceIn(0f, 1f))
+                        drawShape(
+                            shape = shape,
+                            color = colors.block(shape.colorIndex),
+                            topLeft = topLeft,
+                            cellSize = cell,
+                            alpha = scale.coerceIn(0f, 1f),
+                            glow = colors.glow,
+                        )
                     }
                 }
             }

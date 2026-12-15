@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Launcher icon: paper blocks and one terracotta block on ink. -->
-    <color name="launcher_background">#FF1E222B</color>
-    <color name="launcher_block">#FFF3EFE8</color>
-    <color name="launcher_accent">#FFE07A5F</color>
+    <!-- Launcher icon, as the website's mark: white blocks and one flame block on black. -->
+    <color name="launcher_background">#FF000000</color>
+    <color name="launcher_block">#FFFFFFFF</color>
+    <color name="launcher_accent">#FFFF5A1F</color>
 
     <!-- Splash mark and window background follow the app theme. -->
-    <color name="splash_ink">#FF1E222B</color>
-    <color name="splash_accent">#FFE07A5F</color>
-    <color name="blokora_window_background">#FFF3EFE8</color>
+    <color name="splash_ink">#FF0A0A0B</color>
+    <color name="splash_accent">#FFFF5A1F</color>
+    <color name="blokora_window_background">#FFF4F4F6</color>
 </resources>

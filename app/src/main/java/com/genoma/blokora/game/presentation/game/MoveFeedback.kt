@@ -19,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -104,15 +105,16 @@ private fun ClearLabel(event: MoveEvent) {
     )
     if (event.comboStreak >= 2) {
         Spacer(Modifier.width(Spacing.xs))
+        // The website's combo chip: white pixel type on candy pink.
         Text(
             text = stringResource(R.string.combo, event.comboStreak),
-            style = type.label,
-            color = colors.highlight,
+            style = type.pixel,
+            color = Color.White,
             maxLines = 1,
             modifier = Modifier
                 .clip(Radius.pill)
-                .background(colors.highlight.copy(alpha = 0.14f))
-                .padding(horizontal = Spacing.xs, vertical = 3.dp),
+                .background(colors.combo)
+                .padding(horizontal = Spacing.xs, vertical = 4.dp),
         )
     }
 }

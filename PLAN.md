@@ -23,6 +23,9 @@ Tick the box when it's done.
 | Themes | System / Light / Dark |
 | Sounds | Original, generated in code (no third-party assets) |
 | Combo rule | Streak grows on every move that clears a line; resets after a move that clears nothing (grace moves configurable) |
+| Look | Follows the website (blokora.genoma.in): black, glossy neon blocks, Unbounded / Manrope / Silkscreen |
+| Brand | GENOMA × BLOKORA; the GENOMA studio logo opens the app |
+| Accounts | Optional Sign in with Google (local profile, no server); guests play fully offline |
 
 ---
 
@@ -97,7 +100,7 @@ Tests for: valid placement · invalid placement · overlap · out-of-bounds (eve
 - Game-over screen: final score, best, improvement (+N or "New best!"), Play Again, Home.
 - **Done when:** every button navigates correctly; a game ends exactly when no tray piece fits.
 - Also: Back pauses / closes the menu / leaves a finished game; leaving the app (ON_STOP) pauses.
-  Home finishes the activity until the home screen arrives in Step 13 (the game is saved).
+  Home finishes the activity until the home screen arrives in Step 14 (the game is saved).
 
 ---
 
@@ -125,28 +128,60 @@ Tests for: valid placement · invalid placement · overlap · out-of-bounds (eve
 - Both respect settings and the in-game sound toggle.
 - **Done when:** toggles turn each one off immediately.
 
-### [ ] Step 13 — Splash, Home, Settings, navigation
-- Splash: core-splashscreen + short logo animation → Home.
-- Home: logo, Play, best score, stats, Settings, Daily Challenge (shown disabled, "Coming soon").
-- Settings: sound, haptics, theme, reset statistics (with confirmation).
-- `AppNavigation` with Navigation Compose.
+### [x] Step 13 — Visual refresh from the website
+Requested 2026-12-16: the app takes its look from the website (`../block-game_website`, blokora.genoma.in).
+- Colours: black page, white type, muted `#a1a1aa`, and the site's seven colours (bolt, sun, mint,
+  flame, grape, aqua as the six block families; candy for combos). The light theme keeps the same
+  blocks on a white page.
+- Glossy blocks as on the site: dark base, bright face gradient, white highlight streak, soft glow
+  in the block's own colour (full on black, faint on white). Face gradients are cached per colour/size.
+- Type: Unbounded (display, numbers, buttons), Manrope (text), Silkscreen (pixel tags). Static
+  Latin instances converted from the site's own font files; OFL licences in `assets/licenses/`.
+- Components: rainbow-rim primary button (floods on press), ringed secondary button, cards,
+  stat tiles with coloured numbers, pixel tags, `TileGridBackdrop`, `FallingPieces`, `RainbowText`,
+  the "GENOMA × / BLOKORA" lockup; launcher icon recoloured to the site's mark.
+- **Done when:** the game screen, overlays and design catalog use the new tokens in both themes;
+  build and tests green.
+
+### [ ] Step 14 — Studio splash, Home, Settings, navigation (was Step 13)
+- Splash: the system splash (core-splashscreen) shows the GENOMA studio logo on white; the
+  Compose splash takes over with the same logo in the same place, adds a loading bar and holds
+  for at least 1.6 s while saved data loads, then fades into the app.
+- Home: lockup, Play / Continue + New game, best score, stats, Daily Challenge (disabled,
+  "Coming soon"), Settings and Profile buttons, animated tile-grid backdrop.
+- Settings: sound, haptics, theme, reset statistics (with confirmation), privacy, version.
+- `AppNavigation` with Navigation Compose. The theme setting now drives the whole app.
 - **Done when:** every screen is reachable and every button works.
+
+### [ ] Step 15 — Google sign-in, Login and Profile
+- Sign in with Google through Credential Manager (`GetSignInWithGoogleOption`), no server: the
+  ID token's name, email and photo become a local profile (DataStore `account`); the photo is
+  cached in app storage so it shows offline. Sign-out clears the credential state.
+- Web client ID from `blokora.googleWebClientId` (local.properties or gradle.properties) →
+  `R.string.google_web_client_id`; without it the button says sign-in isn't set up.
+- Login (first launch): Continue with Google, or Play as guest. Guests can sign in later from Profile.
+- Profile: avatar, name, email, member since, lifetime stats, sign out (with confirmation).
+- Splash routes to Login until the player has chosen, then to Home.
+- **Done when:** repository and ViewModel tests pass; sign-in works on a device once the
+  OAuth clients exist in Google Cloud.
 
 ---
 
 ## Phase 4 — Hardening and release
 
-### [ ] Step 14 — Device testing and bug fixes
+### [ ] Step 16 — Device testing and bug fixes
 - Emulators: small phone API 26, standard phone API 36, tablet. Font scale 1.3×, dark mode, rotation, process death, background/foreground mid-drag.
+- Sign-in: no Google account, cancelled picker, airplane mode, sign out and back in.
 - **Done when:** a written test pass with no open bugs.
 
-### [ ] Step 15 — Performance
+### [ ] Step 17 — Performance
 - No recomposition per drag frame outside the drag layer; stable/immutable UI state; draw board in one Canvas.
 - Baseline profile (optional).
 - **Done when:** smooth drag on a low-end emulator profile.
 
-### [ ] Step 16 — Release build
+### [ ] Step 18 — Release build
 - R8/minify and resource shrinking, ProGuard rules, version code/name, adaptive icon.
 - Signing config read from `keystore.properties` (never committed).
+- Release SHA-1 registered on the Android OAuth client (Play App Signing key too).
 - `gradlew bundleRelease` → AAB; README with build, test and run commands.
 - **Done when:** signed release AAB builds and runs.

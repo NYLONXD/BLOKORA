@@ -8,6 +8,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -261,6 +262,7 @@ private fun Overlay(visible: Boolean, enterDelay: Int, content: @Composable Colu
                     .shadow(24.dp, Radius.card, ambientColor = colors.shadow, spotColor = colors.shadow)
                     .clip(Radius.card)
                     .background(colors.surface)
+                    .border(1.dp, colors.outline, Radius.card)
                     .padding(horizontal = Spacing.lg, vertical = Spacing.xl),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 content = content,
