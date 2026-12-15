@@ -158,7 +158,7 @@ Requested 2026-12-16: the app takes its look from the website (`../block-game_we
   (theme from settings, status-bar icon colour per screen). ViewModel tests for splash, home, settings.
   On-device pass is part of Step 16.
 
-### [ ] Step 15 — Google sign-in, Login and Profile
+### [x] Step 15 — Google sign-in, Login and Profile
 - Sign in with Google through Credential Manager (`GetSignInWithGoogleOption`), no server: the
   ID token's name, email and photo become a local profile (DataStore `account`); the photo is
   cached in app storage so it shows offline. Sign-out clears the credential state.
@@ -169,6 +169,16 @@ Requested 2026-12-16: the app takes its look from the website (`../block-game_we
 - Splash routes to Login until the player has chosen, then to Home.
 - **Done when:** repository and ViewModel tests pass; sign-in works on a device once the
   OAuth clients exist in Google Cloud.
+- Built: `account/` (`AccountRepository` on DataStore `account`, `CredentialManagerGoogleAuth`,
+  `FileProfilePhotos`, `AccountService`), `LoginScreen`, `ProfileScreen` (guests sign in right there),
+  avatar button on Home, account row in Settings. Credential Manager R8 keep rule added.
+- **Setup still needed (Google Cloud console, project of your choice):**
+  1. OAuth consent screen (External, app name GENOMA × BLOKORA, support email, privacy URL).
+  2. OAuth client, type Android: package `com.genoma.blokora.game` + the debug SHA-1
+     (`keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android`);
+     later a second one with the release / Play App Signing SHA-1.
+  3. OAuth client, type Web application: copy its client ID into `local.properties` as
+     `blokora.googleWebClientId=…apps.googleusercontent.com`.
 
 ---
 

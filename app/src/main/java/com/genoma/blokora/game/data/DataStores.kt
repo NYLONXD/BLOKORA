@@ -26,6 +26,10 @@ val Context.savedGameDataStore: DataStore<Preferences> by preferencesDataStore(
     name = "saved_game",
     corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
 )
+val Context.accountDataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "account",
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+)
 
 /** Reads fall back to defaults if the file can't be read, instead of crashing the app. */
 internal fun DataStore<Preferences>.safeData(): Flow<Preferences> =

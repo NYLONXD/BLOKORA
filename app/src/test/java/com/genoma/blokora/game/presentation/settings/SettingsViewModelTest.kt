@@ -1,11 +1,13 @@
 package com.genoma.blokora.game.presentation.settings
 
+import com.genoma.blokora.game.account.AccountState
 import com.genoma.blokora.game.data.PlayerStats
 import com.genoma.blokora.game.data.ThemeMode
 import com.genoma.blokora.game.presentation.MainDispatcherRule
 import com.genoma.blokora.game.presentation.game.FakeGamePreferences
 import com.genoma.blokora.game.presentation.game.FakeStatisticsRepository
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -21,7 +23,7 @@ class SettingsViewModelTest {
     private val preferences = FakeGamePreferences()
     private val stats = FakeStatisticsRepository(PlayerStats(bestScore = 900, gamesPlayed = 7))
     // Created inside each test, once the rule has installed the test dispatcher.
-    private val vm by lazy { SettingsViewModel(preferences, stats) }
+    private val vm by lazy { SettingsViewModel(preferences, stats, flowOf(AccountState.Guest)) }
 
     @Test
     fun `toggles and theme are saved and shown`() = runTest(main.dispatcher) {

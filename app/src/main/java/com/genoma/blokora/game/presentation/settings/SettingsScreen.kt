@@ -37,6 +37,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.genoma.blokora.game.R
+import com.genoma.blokora.game.account.AccountState
 import com.genoma.blokora.game.data.Settings
 import com.genoma.blokora.game.data.ThemeMode
 import com.genoma.blokora.game.presentation.components.ActionRow
@@ -54,12 +55,13 @@ import com.genoma.blokora.game.presentation.theme.Bolt
 import com.genoma.blokora.game.presentation.theme.Grape
 import com.genoma.blokora.game.presentation.theme.Mint
 import com.genoma.blokora.game.presentation.theme.Spacing
+import com.genoma.blokora.game.presentation.theme.Sun
 
 @Composable
 fun SettingsRoute(
     onBack: () -> Unit,
+    onProfile: () -> Unit,
     viewModel: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory),
-    accountSection: @Composable () -> Unit = {},
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -78,7 +80,7 @@ fun SettingsRoute(
         onHapticsChange = viewModel::setHapticsEnabled,
         onThemeChange = viewModel::setThemeMode,
         onResetStatistics = viewModel::resetStatistics,
-        accountSection = accountSection,
+        onProfile = onProfile,
     )
 }
 
@@ -90,8 +92,8 @@ fun SettingsScreen(
     onHapticsChange: (Boolean) -> Unit,
     onThemeChange: (ThemeMode) -> Unit,
     onResetStatistics: () -> Unit,
+    onProfile: () -> Unit,
     modifier: Modifier = Modifier,
-    accountSection: @Composable () -> Unit = {},
 ) {
     val colors = BlokoraTheme.colors
     var confirmReset by rememberSaveable { mutableStateOf(false) }
@@ -110,7 +112,17 @@ fun SettingsScreen(
         Spacer(Modifier.height(Spacing.lg))
 
         Column(Modifier.contentWidth()) {
-            accountSection()
+            val profile = (state.account as? AccountState.SignedIn)?.profile
+            SettingsSection(stringResource(R.string.account)) {
+                ActionRow(
+                    icon = BlokoraIcon.Profile,
+                    tint = Sun,
+                    title = profile?.name ?: stringResource(R.string.guest_player),
+                    description = profile?.email ?: stringResource(R.string.account_row_guest_description),
+                    onClick = onProfile,
+                )
+            }
+            Spacer(Modifier.height(Spacing.lg))
 
             SettingsSection(stringResource(R.string.settings_game)) {
                 SwitchRow(
@@ -263,6 +275,7 @@ private fun SettingsPreview() {
             onHapticsChange = {},
             onThemeChange = {},
             onResetStatistics = {},
+            onProfile = {},
         )
     }
 }

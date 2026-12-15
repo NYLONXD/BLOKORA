@@ -1,6 +1,23 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+}
+
+/**
+ * The OAuth "Web application" client ID that Sign in with Google asks for an ID token for.
+ * Set `blokora.googleWebClientId` in local.properties (this machine only) or gradle.properties.
+ * Without it the app builds and runs; the Google button then explains sign-in isn't set up.
+ */
+val googleWebClientId: String = run {
+    val local = Properties().apply {
+        val file = rootProject.file("local.properties")
+        if (file.exists()) file.inputStream().use(::load)
+    }
+    local.getProperty("blokora.googleWebClientId")
+        ?: providers.gradleProperty("blokora.googleWebClientId").orNull
+        ?: ""
 }
 
 android {
@@ -15,6 +32,8 @@ android {
         targetSdk = 37
         versionCode = 1
         versionName = "1.0.0"
+
+        resValue("string", "google_web_client_id", googleWebClientId)
     }
 
     buildTypes {
@@ -35,6 +54,7 @@ android {
 
     buildFeatures {
         compose = true
+        resValues = true
     }
 }
 
@@ -61,6 +81,11 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.kotlinx.coroutines.android)
+
+    // Sign in with Google (Credential Manager)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services.auth)
+    implementation(libs.googleid)
 
     // Unit tests (JVM)
     testImplementation(libs.junit)

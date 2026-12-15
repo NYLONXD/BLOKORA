@@ -1,5 +1,6 @@
 package com.genoma.blokora.game.presentation.home
 
+import com.genoma.blokora.game.account.AccountState
 import com.genoma.blokora.game.data.PlayerStats
 import com.genoma.blokora.game.domain.engine.TestShapes.dot
 import com.genoma.blokora.game.domain.model.GameBoard
@@ -7,6 +8,7 @@ import com.genoma.blokora.game.domain.model.GameState
 import com.genoma.blokora.game.presentation.MainDispatcherRule
 import com.genoma.blokora.game.presentation.game.FakeSavedGameRepository
 import com.genoma.blokora.game.presentation.game.FakeStatisticsRepository
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -25,7 +27,7 @@ class HomeViewModelTest {
 
     @Test
     fun `shows the lifetime stats`() = runTest(main.dispatcher) {
-        val vm = HomeViewModel(stats, savedGames)
+        val vm = HomeViewModel(stats, savedGames, flowOf(AccountState.Guest), photoFile = null)
         backgroundScope.launch { vm.uiState.collect {} }
 
         val state = vm.uiState.value
@@ -36,7 +38,7 @@ class HomeViewModelTest {
 
     @Test
     fun `offers Continue only while a started game is saved`() = runTest(main.dispatcher) {
-        val vm = HomeViewModel(stats, savedGames)
+        val vm = HomeViewModel(stats, savedGames, flowOf(AccountState.Guest), photoFile = null)
         backgroundScope.launch { vm.uiState.collect {} }
         assertFalse(vm.uiState.value.hasSavedGame)
 
@@ -49,7 +51,7 @@ class HomeViewModelTest {
 
     @Test
     fun `follows stats as they change`() = runTest(main.dispatcher) {
-        val vm = HomeViewModel(stats, savedGames)
+        val vm = HomeViewModel(stats, savedGames, flowOf(AccountState.Guest), photoFile = null)
         backgroundScope.launch { vm.uiState.collect {} }
 
         stats.reset()

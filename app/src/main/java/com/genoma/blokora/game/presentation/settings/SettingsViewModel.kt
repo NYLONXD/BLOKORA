@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.genoma.blokora.game.BlokoraApplication
+import com.genoma.blokora.game.account.AccountState
 import com.genoma.blokora.game.data.GamePreferences
 import com.genoma.blokora.game.data.Settings
 import com.genoma.blokora.game.data.StatisticsRepository
@@ -14,7 +15,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -22,6 +23,8 @@ import kotlinx.coroutines.launch
 data class SettingsUiState(
     val isLoading: Boolean = true,
     val settings: Settings = Settings(),
+    /** Who is playing, for the account row; null while loading. */
+    val account: AccountState? = null,
 )
 
 /** One-off messages for the settings screen. */
@@ -30,11 +33,12 @@ enum class SettingsMessage { StatisticsReset }
 class SettingsViewModel(
     private val preferences: GamePreferences,
     private val statistics: StatisticsRepository,
+    account: Flow<AccountState>,
 ) : ViewModel() {
 
-    val uiState: StateFlow<SettingsUiState> = preferences.settings
-        .map { SettingsUiState(isLoading = false, settings = it) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
+    val uiState: StateFlow<SettingsUiState> = combine(preferences.settings, account) { settings, who ->
+        SettingsUiState(isLoading = false, settings = settings, account = who)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsUiState())
 
     private val _messages = Channel<SettingsMessage>(Channel.BUFFERED)
     val messages: Flow<SettingsMessage> = _messages.receiveAsFlow()
@@ -63,7 +67,7 @@ class SettingsViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val container = (this[APPLICATION_KEY] as BlokoraApplication).container
-                SettingsViewModel(container.preferences, container.statistics)
+                SettingsViewModel(container.preferences, container.statistics, container.accounts.account)
             }
         }
     }

@@ -21,6 +21,8 @@ import androidx.navigation.navArgument
 import com.genoma.blokora.game.presentation.game.GameRoute
 import com.genoma.blokora.game.presentation.game.GameViewModel
 import com.genoma.blokora.game.presentation.home.HomeRoute
+import com.genoma.blokora.game.presentation.login.LoginRoute
+import com.genoma.blokora.game.presentation.profile.ProfileRoute
 import com.genoma.blokora.game.presentation.settings.SettingsRoute
 import com.genoma.blokora.game.presentation.splash.SplashRoute
 import com.genoma.blokora.game.presentation.splash.StartDestination
@@ -28,8 +30,10 @@ import com.genoma.blokora.game.presentation.theme.Motion
 
 object Routes {
     const val SPLASH = "splash"
+    const val LOGIN = "login"
     const val HOME = "home"
     const val SETTINGS = "settings"
+    const val PROFILE = "profile"
 
     private const val NEW_GAME = GameViewModel.ARG_NEW_GAME
     const val GAME = "game?$NEW_GAME={$NEW_GAME}"
@@ -39,8 +43,9 @@ object Routes {
 }
 
 /**
- * The app's screens: the studio splash, then Home, from which the game and Settings open.
- * Sub-screens slide in from the side; the splash and the game fade.
+ * The app's screens: the studio splash, then Login (until the player has signed in or chosen
+ * to play as a guest) or Home, from which the game, Settings and Profile open. Sub-screens
+ * slide in from the side; the splash, login and game fade.
  */
 @Composable
 fun AppNavigation(navController: NavHostController) {
@@ -52,11 +57,23 @@ fun AppNavigation(navController: NavHostController) {
         popEnterTransition = { fadeIn(tween(Motion.EMPHASIS)) },
         popExitTransition = { fadeOut(tween(Motion.STANDARD)) },
     ) {
-        composable(Routes.SPLASH, exitTransition = { fadeOut(tween(Motion.EMPHASIS + 120)) }) { entry ->
+        // Splash and login finish through one-off events, so they navigate unguarded: a guard
+        // could drop the event if the app happened to be in the background at that moment.
+        composable(Routes.SPLASH, exitTransition = { fadeOut(tween(Motion.EMPHASIS + 120)) }) {
             SplashRoute(
                 onFinished = { destination ->
-                    navController.navigateFrom(entry, destination.route) {
+                    navController.navigate(destination.route) {
                         popUpTo(Routes.SPLASH) { inclusive = true }
+                    }
+                },
+            )
+        }
+
+        composable(Routes.LOGIN) {
+            LoginRoute(
+                onDone = {
+                    navController.navigate(Routes.HOME) {
+                        popUpTo(navController.graph.id) { inclusive = true }
                     }
                 },
             )
@@ -67,6 +84,7 @@ fun AppNavigation(navController: NavHostController) {
                 onPlay = { navController.navigateFrom(entry, Routes.game(newGame = false)) },
                 onNewGame = { navController.navigateFrom(entry, Routes.game(newGame = true)) },
                 onSettings = { navController.navigateFrom(entry, Routes.SETTINGS) },
+                onProfile = { navController.navigateFrom(entry, Routes.PROFILE) },
             )
         }
 
@@ -87,14 +105,33 @@ fun AppNavigation(navController: NavHostController) {
             route = Routes.SETTINGS,
             enterTransition = { slideIn() },
             popExitTransition = { slideOut() },
+        ) { entry ->
+            SettingsRoute(
+                onBack = { navController.popBackStack() },
+                onProfile = { navController.navigateFrom(entry, Routes.PROFILE) },
+            )
+        }
+
+        composable(
+            route = Routes.PROFILE,
+            enterTransition = { slideIn() },
+            popExitTransition = { slideOut() },
         ) {
-            SettingsRoute(onBack = { navController.popBackStack() })
+            ProfileRoute(
+                onBack = { navController.popBackStack() },
+                onSignedOut = {
+                    navController.navigate(Routes.LOGIN) {
+                        popUpTo(navController.graph.id) { inclusive = true }
+                    }
+                },
+            )
         }
     }
 }
 
 val StartDestination.route: String
     get() = when (this) {
+        StartDestination.Login -> Routes.LOGIN
         StartDestination.Home -> Routes.HOME
     }
 

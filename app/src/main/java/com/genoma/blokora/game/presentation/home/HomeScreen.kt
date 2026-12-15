@@ -36,6 +36,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.genoma.blokora.game.R
 import com.genoma.blokora.game.data.PlayerStats
+import com.genoma.blokora.game.presentation.components.AvatarButton
 import com.genoma.blokora.game.presentation.components.BlockPile
 import com.genoma.blokora.game.presentation.components.BlokoraCard
 import com.genoma.blokora.game.presentation.components.BlokoraIcon
@@ -65,10 +66,11 @@ fun HomeRoute(
     onPlay: () -> Unit,
     onNewGame: () -> Unit,
     onSettings: () -> Unit,
+    onProfile: () -> Unit,
     viewModel: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    HomeScreen(state = state, onPlay = onPlay, onNewGame = onNewGame, onSettings = onSettings)
+    HomeScreen(state = state, onPlay = onPlay, onNewGame = onNewGame, onSettings = onSettings, onProfile = onProfile)
 }
 
 /** The pile in the best-score card: the website's "Take BLOKORA with you" tower. */
@@ -84,8 +86,8 @@ fun HomeScreen(
     onPlay: () -> Unit,
     onNewGame: () -> Unit,
     onSettings: () -> Unit,
+    onProfile: () -> Unit,
     modifier: Modifier = Modifier,
-    accountButton: @Composable () -> Unit = {},
 ) {
     val colors = BlokoraTheme.colors
     val type = BlokoraTheme.type
@@ -117,7 +119,7 @@ fun HomeScreen(
             ) {
                 BlokoraLockup()
                 Spacer(Modifier.weight(1f))
-                accountButton()
+                AvatarButton(account = state.account, photoFile = state.photoFile, onClick = onProfile)
                 Spacer(Modifier.width(Spacing.xs))
                 CircleIconButton(
                     icon = BlokoraIcon.Settings,
@@ -325,6 +327,7 @@ private fun HomePreview() {
             onPlay = {},
             onNewGame = {},
             onSettings = {},
+            onProfile = {},
         )
     }
 }
@@ -333,6 +336,6 @@ private fun HomePreview() {
 @Composable
 private fun HomeLightPreview() {
     BlokoraTheme(darkTheme = false) {
-        HomeScreen(state = HomeUiState(isLoading = false), onPlay = {}, onNewGame = {}, onSettings = {})
+        HomeScreen(state = HomeUiState(isLoading = false), onPlay = {}, onNewGame = {}, onSettings = {}, onProfile = {})
     }
 }
