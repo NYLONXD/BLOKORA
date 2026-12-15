@@ -111,10 +111,13 @@ Tests for: valid placement · invalid placement · overlap · out-of-bounds (eve
 - Also: corrupted files are replaced with defaults, and failed writes are skipped instead of
   crashing. Repository tests run on real DataStore files and reopen them to stand in for a restart.
 
-### [ ] Step 11 — Animations
+### [x] Step 11 — Animations
 - Placement pop (short scale), line-clear sweep (cells shrink and fade in order), combo label ("Combo ×3"), score count-up, button press scale, game-over entrance.
 - Durations 120–350 ms; input is never blocked by an animation.
 - **Done when:** animations play smoothly without dropped frames on a mid-range emulator.
+- Built: `BoardEffects` (placement settle, ripple clear from the placed piece, grey-out sweep on game over),
+  `MoveFeedback` ("Double! +120 Combo ×3" strip, a polite live region), `AnimatedScoreText`, `TrayDeal`
+  (new pieces grow in one slot after another). All drawn from animation values read at draw time.
 
 ### [ ] Step 12 — Sound and haptics
 - `SoundPlayer` (SoundPool) with original short sounds: pick, place, clear, combo, invalid, game over.

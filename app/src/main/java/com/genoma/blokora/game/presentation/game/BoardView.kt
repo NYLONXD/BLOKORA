@@ -16,6 +16,7 @@ import com.genoma.blokora.game.domain.model.GameBoard
 import com.genoma.blokora.game.presentation.components.drawBlock
 import com.genoma.blokora.game.presentation.components.drawEmptyCell
 import com.genoma.blokora.game.presentation.components.drawGhostCell
+import com.genoma.blokora.game.presentation.theme.BlokoraColors
 import com.genoma.blokora.game.presentation.theme.BlokoraTheme
 
 /** Padding between the board's edge and its grid, as a fraction of the board width. */
@@ -97,7 +98,7 @@ fun BoardView(
             }
         }
 
-        with(overlay) { drawOver(padding, cell) }
+        with(overlay) { drawOver(board, colors, padding, cell) }
     }
 }
 
@@ -109,7 +110,7 @@ interface BoardOverlay {
     /** True to draw the cell as empty (e.g. while a placement animation draws it instead). */
     fun hidesCell(row: Int, col: Int): Boolean = false
 
-    fun DrawScope.drawOver(padding: Float, cell: Float) = Unit
+    fun DrawScope.drawOver(board: GameBoard, colors: BlokoraColors, padding: Float, cell: Float) = Unit
 
     object None : BoardOverlay
 }

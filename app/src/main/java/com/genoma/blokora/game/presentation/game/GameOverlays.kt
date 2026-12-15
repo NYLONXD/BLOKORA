@@ -273,7 +273,7 @@ private class Holder<T>(var value: T)
 
 /** [value] while it is non-null, then the last non-null value it had. */
 @Composable
-private fun <T : Any> rememberLastNonNull(value: T?): T? {
+internal fun <T : Any> rememberLastNonNull(value: T?): T? {
     val holder = remember { Holder(value) }
     if (value != null) holder.value = value
     return holder.value

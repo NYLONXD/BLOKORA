@@ -11,6 +11,7 @@
     <string name="tray_slot_empty">Piece %1$d of 3, used</string>
     <string name="board_description">Game board, %1$d of 64 cells filled</string>
     <string name="combo">Combo ×%1$d</string>
+    <string name="points_gained">+%1$s</string>
     <string name="lines_cleared_one">Clear!</string>
     <string name="lines_cleared_two">Double!</string>
     <string name="lines_cleared_three">Triple!</string>

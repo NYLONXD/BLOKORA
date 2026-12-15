@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -79,6 +80,20 @@ fun GameScreen(
     val drag = remember(actions) { DragController(actions, boardGeometry, trayGeometry, scope) }
     val overlayShown = state.isPaused || state.gameOver != null
 
+    val effects = remember { BoardEffects() }
+    LaunchedEffect(state.lastMove) {
+        val move = state.lastMove
+        if (move == null) effects.stopMove() else effects.play(move)
+    }
+    val isOver = state.gameOver != null
+    LaunchedEffect(isOver) { if (isOver) effects.showGameOver() else effects.hideGameOver() }
+
+    val deal = remember { TrayDeal() }
+    deal.expect(state.trayGeneration)
+    LaunchedEffect(state.trayGeneration) {
+        if (state.trayGeneration > 0) deal.deal(state.trayGeneration)
+    }
+
     // Leaving the app pauses the game, so it never runs on unseen.
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { actions.pause() }
     // Back pauses a running game, closes the pause menu, and leaves a finished game.
@@ -115,16 +130,23 @@ fun GameScreen(
                     soundEnabled = state.soundEnabled,
                     onPause = actions::pause,
                     onToggleSound = actions::toggleSound,
+                    scoreText = { AnimatedScoreText(it, animate = state.lastMove != null) },
                     modifier = Modifier
                         .width(layout.board + 8.dp)
                         .padding(top = Spacing.sm),
                 )
                 Spacer(Modifier.weight(1f))
-                Spacer(Modifier.height(40.dp))
+                MoveFeedback(
+                    lastMove = state.lastMove,
+                    modifier = Modifier
+                        .width(layout.board)
+                        .height(40.dp),
+                )
                 BoardView(
                     board = state.board,
                     preview = state.preview,
                     geometry = boardGeometry,
+                    overlay = effects,
                     modifier = Modifier.size(layout.board),
                 )
                 Spacer(Modifier.height(20.dp))
@@ -136,6 +158,7 @@ fun GameScreen(
                     modifier = Modifier
                         .width(layout.board)
                         .height(layout.tray),
+                    pieceScale = deal::scale,
                     slotModifier = { slot ->
                         Modifier.dragSource(slot, state.tray[slot], drag) { trayGeometry.slotOrigins[slot] }
                     },
