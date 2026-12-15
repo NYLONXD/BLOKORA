@@ -4,18 +4,17 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import com.genoma.blokora.game.presentation.game.GameRoute
-import com.genoma.blokora.game.presentation.theme.BlokoraTheme
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import com.genoma.blokora.game.presentation.BlokoraApp
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        // The system splash shows the GENOMA logo until the first frame, which draws the same
+        // logo in the same place: the Compose splash then adds the loading bar.
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent {
-            BlokoraTheme {
-                // Until the home screen arrives (Step 13), Home leaves the app; the game is saved.
-                GameRoute(onHome = ::finish)
-            }
-        }
+        val container = (application as BlokoraApplication).container
+        setContent { BlokoraApp(container.preferences) }
     }
 }

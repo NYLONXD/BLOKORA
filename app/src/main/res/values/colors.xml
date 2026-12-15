@@ -5,8 +5,7 @@
     <color name="launcher_block">#FFFFFFFF</color>
     <color name="launcher_accent">#FFFF5A1F</color>
 
-    <!-- Splash mark and window background follow the app theme. -->
-    <color name="splash_ink">#FF0A0A0B</color>
-    <color name="splash_accent">#FFFF5A1F</color>
+    <!-- The studio splash is white in both themes: the GENOMA logo is drawn for a light page. -->
+    <color name="splash_background">#FFFFFFFF</color>
     <color name="blokora_window_background">#FFF4F4F6</color>
 </resources>

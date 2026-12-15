@@ -143,7 +143,7 @@ Requested 2026-12-16: the app takes its look from the website (`../block-game_we
 - **Done when:** the game screen, overlays and design catalog use the new tokens in both themes;
   build and tests green.
 
-### [ ] Step 14 — Studio splash, Home, Settings, navigation (was Step 13)
+### [x] Step 14 — Studio splash, Home, Settings, navigation (was Step 13)
 - Splash: the system splash (core-splashscreen) shows the GENOMA studio logo on white; the
   Compose splash takes over with the same logo in the same place, adds a loading bar and holds
   for at least 1.6 s while saved data loads, then fades into the app.
@@ -152,6 +152,11 @@ Requested 2026-12-16: the app takes its look from the website (`../block-game_we
 - Settings: sound, haptics, theme, reset statistics (with confirmation), privacy, version.
 - `AppNavigation` with Navigation Compose. The theme setting now drives the whole app.
 - **Done when:** every screen is reachable and every button works.
+- Built: `Theme.Blokora.Starting` + `installSplashScreen()`, `SplashScreen` (288 dp logo image so the
+  hand-over from the system splash is invisible), `HomeScreen`, `SettingsScreen`, `AppNavigation`
+  (taps only navigate from the resumed screen, so double taps can't stack screens), `BlokoraApp`
+  (theme from settings, status-bar icon colour per screen). ViewModel tests for splash, home, settings.
+  On-device pass is part of Step 16.
 
 ### [ ] Step 15 — Google sign-in, Login and Profile
 - Sign in with Google through Credential Manager (`GetSignInWithGoogleOption`), no server: the

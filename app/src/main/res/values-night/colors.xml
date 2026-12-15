@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="splash_ink">#FFFFFFFF</color>
-    <color name="splash_accent">#FFFF5A1F</color>
     <color name="blokora_window_background">#FF000000</color>
 </resources>
