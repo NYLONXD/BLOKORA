@@ -13,6 +13,10 @@
 /local.properties
 /keystore.properties
 
+# Firebase project config, downloaded from the Firebase console. Not secret, but it ties the
+# repository to one project; remove this line to commit it (e.g. for CI builds).
+/app/google-services.json
+
 # Native build artifacts
 .externalNativeBuild
 .cxx

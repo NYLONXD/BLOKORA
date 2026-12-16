@@ -49,6 +49,7 @@ import com.genoma.blokora.game.presentation.components.BlokoraIcon
 import com.genoma.blokora.game.presentation.components.GoogleSignInButton
 import com.genoma.blokora.game.presentation.components.PixelTag
 import com.genoma.blokora.game.presentation.components.ProfileAvatar
+import com.genoma.blokora.game.presentation.components.RowDivider
 import com.genoma.blokora.game.presentation.components.ScreenTopBar
 import com.genoma.blokora.game.presentation.components.SettingsSection
 import com.genoma.blokora.game.presentation.components.StatTile
@@ -82,6 +83,7 @@ fun ProfileRoute(
         onBack = onBack,
         onSignIn = { if (activity != null) viewModel.signInWithGoogle(CredentialUi { activity }) },
         onSignOut = viewModel::signOut,
+        onDeleteAccount = { if (activity != null) viewModel.deleteAccount(CredentialUi { activity }) },
     )
 }
 
@@ -95,11 +97,13 @@ fun ProfileScreen(
     onBack: () -> Unit,
     onSignIn: () -> Unit,
     onSignOut: () -> Unit,
+    onDeleteAccount: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val colors = BlokoraTheme.colors
     val entrance = rememberEntrance(items = 4)
     var confirmSignOut by rememberSaveable { mutableStateOf(false) }
+    var confirmDelete by rememberSaveable { mutableStateOf(false) }
     val profile = (state.account as? AccountState.SignedIn)?.profile
 
     Column(
@@ -140,7 +144,7 @@ fun ProfileScreen(
             StatsGrid(state.stats)
             Spacer(Modifier.height(Spacing.sm))
             Text(
-                text = stringResource(R.string.profile_stats_note),
+                text = stringResource(if (profile != null) R.string.profile_stats_note else R.string.profile_stats_note_guest),
                 style = BlokoraTheme.type.bodySmall,
                 color = colors.textTertiary,
                 modifier = Modifier.padding(horizontal = Spacing.xs),
@@ -158,10 +162,19 @@ fun ProfileScreen(
                 if (profile != null) {
                     ActionRow(
                         icon = BlokoraIcon.SignOut,
-                        tint = colors.invalid,
+                        tint = colors.textSecondary,
                         title = stringResource(R.string.sign_out),
                         description = stringResource(R.string.sign_out_description),
                         onClick = { confirmSignOut = true },
+                        showChevron = false,
+                    )
+                    RowDivider()
+                    ActionRow(
+                        icon = BlokoraIcon.Trash,
+                        tint = colors.invalid,
+                        title = stringResource(if (state.isDeleting) R.string.deleting_account else R.string.delete_account),
+                        description = stringResource(R.string.delete_account_description),
+                        onClick = { if (!state.isDeleting) confirmDelete = true },
                         titleColor = colors.invalid,
                         showChevron = false,
                     )
@@ -176,8 +189,41 @@ fun ProfileScreen(
                     )
                 }
             }
+            AnimatedVisibility(visible = state.deleteFailed) {
+                Text(
+                    text = stringResource(R.string.delete_account_failed),
+                    style = BlokoraTheme.type.bodySmall,
+                    color = colors.invalid,
+                    modifier = Modifier
+                        .contentWidth()
+                        .padding(horizontal = Spacing.xs, vertical = Spacing.sm)
+                        .semantics { liveRegion = LiveRegionMode.Polite },
+                )
+            }
         }
         Spacer(Modifier.height(Spacing.xl))
+    }
+
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text(stringResource(R.string.delete_account_confirm_title)) },
+            text = { Text(stringResource(R.string.delete_account_confirm_message)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    confirmDelete = false
+                    onDeleteAccount()
+                }) {
+                    Text(stringResource(R.string.delete_account_confirm), color = colors.invalid)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDelete = false }) {
+                    Text(stringResource(R.string.cancel), color = colors.textPrimary)
+                }
+            },
+            containerColor = colors.surfaceMuted,
+        )
     }
 
     if (confirmSignOut) {
@@ -314,6 +360,7 @@ private fun ProfilePreview() {
             onBack = {},
             onSignIn = {},
             onSignOut = {},
+            onDeleteAccount = {},
         )
     }
 }
@@ -322,6 +369,12 @@ private fun ProfilePreview() {
 @Composable
 private fun GuestProfilePreview() {
     BlokoraTheme(darkTheme = false) {
-        ProfileScreen(state = ProfileUiState(account = AccountState.Guest), onBack = {}, onSignIn = {}, onSignOut = {})
+        ProfileScreen(
+            state = ProfileUiState(account = AccountState.Guest),
+            onBack = {},
+            onSignIn = {},
+            onSignOut = {},
+            onDeleteAccount = {},
+        )
     }
 }

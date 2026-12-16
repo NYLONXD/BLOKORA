@@ -2,7 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.VIBRATE" />
-    <!-- Only to download the signed-in player's profile photo once; the game itself is offline. -->
+    <!-- Firebase sign-in, the cloud copy of a signed-in player's stats, and their profile photo.
+         The game itself plays offline. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <application

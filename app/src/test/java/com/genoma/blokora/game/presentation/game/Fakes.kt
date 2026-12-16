@@ -48,6 +48,10 @@ class FakeStatisticsRepository(initial: PlayerStats = PlayerStats()) : Statistic
         return before
     }
 
+    override suspend fun replace(stats: PlayerStats) {
+        current.value = stats
+    }
+
     override suspend fun reset() {
         current.value = PlayerStats()
     }

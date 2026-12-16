@@ -74,7 +74,7 @@
     <string name="reset_statistics">Reset statistics</string>
     <string name="reset_statistics_description">Best score, games, lines and best combo</string>
     <string name="reset_confirm_title">Reset statistics?</string>
-    <string name="reset_confirm_message">Your best score and all totals will be set back to zero. This can\'t be undone.</string>
+    <string name="reset_confirm_message">Your best score and all totals will be set back to zero, here and in your account if you\'re signed in. This can\'t be undone.</string>
     <string name="reset">Reset</string>
     <string name="cancel">Cancel</string>
     <string name="statistics_reset_done">Statistics reset</string>
@@ -93,11 +93,11 @@
     <string name="signing_in">Signing in…</string>
     <string name="play_as_guest">Play as guest</string>
     <string name="login_title">Fill a line.</string>
-    <string name="login_body">Sign in to put your name and photo on your profile. Your games and scores stay on this phone either way.</string>
+    <string name="login_body">Sign in to save your scores to your Google account and keep them on every phone you play on.</string>
     <string name="login_privacy">Privacy policy</string>
     <string name="sign_in_no_account">There\'s no Google account on this phone. Add one in your phone\'s settings, or play as a guest.</string>
     <string name="sign_in_unavailable">Google sign-in isn\'t available on this phone. You can still play as a guest.</string>
-    <string name="sign_in_not_configured">Google sign-in isn\'t set up in this version of the app yet.</string>
+    <string name="sign_in_not_configured">Google sign-in isn\'t set up in this version of the app yet. You can still play as a guest.</string>
     <string name="sign_in_interrupted">Sign-in was interrupted. Check your connection and try again.</string>
     <string name="sign_in_failed">Couldn\'t sign in with Google. Please try again.</string>
 
@@ -105,18 +105,26 @@
     <string name="profile">Profile</string>
     <string name="open_profile">Profile and account</string>
     <string name="guest_player">Guest player</string>
-    <string name="guest_body">You\'re playing as a guest. Sign in to put your name and photo on your profile.</string>
+    <string name="guest_body">You\'re playing as a guest, so your scores are only on this phone. Sign in to save them to your account.</string>
     <string name="signed_in_with_google">Signed in with Google</string>
     <string name="member_since">Playing since %1$s</string>
     <string name="profile_stats">Your stats</string>
-    <string name="profile_stats_note">Scores are kept on this phone. They aren\'t stored in your Google account.</string>
+    <string name="profile_stats_note">Saved to your account. They sync whenever you\'re online.</string>
+    <string name="profile_stats_note_guest">Kept on this phone. Sign in and they move to your account.</string>
     <string name="account">Account</string>
     <string name="sign_out">Sign out</string>
-    <string name="sign_out_description">Your scores and saved game stay on this phone</string>
+    <string name="sign_out_description">Your scores stay saved in your account</string>
     <string name="sign_out_confirm_title">Sign out?</string>
-    <string name="sign_out_confirm_message">Your scores and saved game stay on this phone. You can sign in again any time.</string>
+    <string name="sign_out_confirm_message">Your scores stay saved in your account and come back when you sign in again.</string>
+    <string name="delete_account">Delete account</string>
+    <string name="delete_account_description">Removes your account and its saved scores</string>
+    <string name="delete_account_confirm_title">Delete your account?</string>
+    <string name="delete_account_confirm_message">This permanently deletes your BLOKORA account and the scores saved in it. You\'ll pick your Google account once more to confirm. Your Google account itself isn\'t affected.</string>
+    <string name="delete_account_confirm">Delete</string>
+    <string name="deleting_account">Deleting your account…</string>
+    <string name="delete_account_failed">Couldn\'t delete your account. Check your connection and try again.</string>
     <string name="leave_guest">Stop playing as guest</string>
     <string name="leave_guest_description">Go back to the sign-in screen</string>
-    <string name="account_row_guest_description">Sign in to show your name and photo</string>
+    <string name="account_row_guest_description">Sign in to save your scores to your account</string>
     <string name="avatar_description">Profile photo of %1$s</string>
 </resources>

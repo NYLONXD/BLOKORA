@@ -1,6 +1,6 @@
 package com.genoma.blokora.game.presentation.login
 
-import com.genoma.blokora.game.account.AccountService
+import com.genoma.blokora.game.account.accountService
 import com.genoma.blokora.game.account.AccountState
 import com.genoma.blokora.game.account.FakeAccountRepository
 import com.genoma.blokora.game.account.FakeGoogleAuth
@@ -28,7 +28,7 @@ class LoginViewModelTest {
     private val google = FakeGoogleAuth(GoogleSignInResult.Cancelled)
 
     private fun viewModel(scope: CoroutineScope) =
-        LoginViewModel(AccountService(repository, google, FakeProfilePhotos(), scope))
+        LoginViewModel(accountService(repository, google, FakeProfilePhotos(), scope))
 
     @Test
     fun `signing in finishes the login`() = runTest(main.dispatcher) {

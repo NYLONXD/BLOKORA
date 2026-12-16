@@ -25,6 +25,9 @@ interface StatisticsRepository {
     /** Adds a finished game to the totals and returns the stats as they were before it. */
     suspend fun recordGame(record: GameRecord): PlayerStats
 
+    /** Overwrites the stats, e.g. with the ones saved in the player's account. */
+    suspend fun replace(stats: PlayerStats)
+
     suspend fun reset()
 }
 
@@ -44,6 +47,15 @@ class DataStoreStatisticsRepository(private val dataStore: DataStore<Preferences
             prefs[BEST_COMBO] = maxOf(current.bestCombo, record.bestCombo)
         }
         return before.takeIf { written } ?: stats.first()
+    }
+
+    override suspend fun replace(stats: PlayerStats) {
+        dataStore.safeEdit { prefs ->
+            prefs[BEST_SCORE] = stats.bestScore
+            prefs[GAMES_PLAYED] = stats.gamesPlayed
+            prefs[LINES_CLEARED] = stats.totalLinesCleared
+            prefs[BEST_COMBO] = stats.bestCombo
+        }
     }
 
     override suspend fun reset() {

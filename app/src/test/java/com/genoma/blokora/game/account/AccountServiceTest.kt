@@ -12,7 +12,7 @@ class AccountServiceTest {
     private val photos = FakeProfilePhotos()
 
     private fun service(result: GoogleSignInResult, scope: CoroutineScope, google: FakeGoogleAuth = FakeGoogleAuth(result)) =
-        AccountService(repository, google, photos, scope, clock = { 42L })
+        accountService(repository, google, photos, scope, clock = { 42L })
 
     @Test
     fun `signing in saves the profile and then its photo`() = runTest {

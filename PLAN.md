@@ -25,7 +25,7 @@ Tick the box when it's done.
 | Combo rule | Streak grows on every move that clears a line; resets after a move that clears nothing (grace moves configurable) |
 | Look | Follows the website (blokora.genoma.in): black, glossy neon blocks, Unbounded / Manrope / Silkscreen |
 | Brand | GENOMA × BLOKORA; the GENOMA studio logo opens the app |
-| Accounts | Optional Sign in with Google (local profile, no server); guests play fully offline |
+| Accounts | Optional Sign in with Google through Firebase Auth; stats sync to Firestore (`users/{uid}`); guests play fully offline |
 
 ---
 
@@ -172,13 +172,32 @@ Requested 2026-12-16: the app takes its look from the website (`../block-game_we
 - Built: `account/` (`AccountRepository` on DataStore `account`, `CredentialManagerGoogleAuth`,
   `FileProfilePhotos`, `AccountService`), `LoginScreen`, `ProfileScreen` (guests sign in right there),
   avatar button on Home, account row in Settings. Credential Manager R8 keep rule added.
-- **Setup still needed (Google Cloud console, project of your choice):**
-  1. OAuth consent screen (External, app name GENOMA × BLOKORA, support email, privacy URL).
-  2. OAuth client, type Android: package `com.genoma.blokora.game` + the debug SHA-1
-     (`keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android`);
-     later a second one with the release / Play App Signing SHA-1.
-  3. OAuth client, type Web application: copy its client ID into `local.properties` as
-     `blokora.googleWebClientId=…apps.googleusercontent.com`.
+- Superseded by Step 15b: sign-in now goes through Firebase, and the client ID comes from
+  google-services.json.
+
+### [x] Step 15b — Firebase: sign-in and cloud stats
+- Firebase Auth signs in with the Google ID token (`GoogleAuthProvider`), so the player has the
+  same user ID on every phone. `FirebaseGoogleAuth` replaces `CredentialManagerGoogleAuth`.
+- Firestore `users/{uid}`: name, email, photoUrl, createdAt, lastSignInAt, updatedAt, bestScore,
+  gamesPlayed, totalLinesCleared, bestCombo. `firestore.rules` lets each player touch only
+  their own document, with type checks.
+- `CloudSync`: the phone's DataStore stays the copy the game reads (offline play unchanged).
+  Each finished game adds to the account (`FieldValue.increment`, queued offline); bests rise
+  through a transaction, never down; on app start the account's stats come down (field-wise max).
+  On first sign-in a guest's stats join the account. Sign-out takes the account's stats off the
+  phone; signing in brings them back. Resetting stats while signed in resets the account's too.
+- Delete account on Profile (Play policy): confirm, pick the Google account again
+  (re-authentication), delete the Firestore document, then the Firebase user.
+- The google-services plugin is applied only when `app/google-services.json` exists, so the app
+  builds without it (sign-in then says it isn't set up). Firebase BOM 34.18.0: 35.x ships
+  firebase-auth built with Kotlin 2.4.
+- **Setup still needed (Firebase console):**
+  1. Create a project; add an Android app with package `com.genoma.blokora.game` and the debug
+     SHA-1 (`keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android`).
+  2. Authentication → Sign-in method → enable Google (set the support email).
+  3. Firestore Database → create (production mode), then publish `firestore.rules`.
+  4. Download `google-services.json` (after steps 1–2, so it has the Web client) into `app/`.
+  5. Before release: add the upload-key and Play App Signing SHA-1s, re-download the file.
 
 ---
 
@@ -187,6 +206,8 @@ Requested 2026-12-16: the app takes its look from the website (`../block-game_we
 ### [ ] Step 16 — Device testing and bug fixes
 - Emulators: small phone API 26, standard phone API 36, tablet. Font scale 1.3×, dark mode, rotation, process death, background/foreground mid-drag.
 - Sign-in: no Google account, cancelled picker, airplane mode, sign out and back in.
+- Cloud stats: play offline then reconnect, two phones on one account, guest progress joining
+  an account, reset while signed in, delete account (and sign in again afterwards).
 - **Done when:** a written test pass with no open bugs.
 
 ### [ ] Step 17 — Performance
@@ -197,6 +218,8 @@ Requested 2026-12-16: the app takes its look from the website (`../block-game_we
 ### [ ] Step 18 — Release build
 - R8/minify and resource shrinking, ProGuard rules, version code/name, adaptive icon.
 - Signing config read from `keystore.properties` (never committed).
-- Release SHA-1 registered on the Android OAuth client (Play App Signing key too).
+- Release and Play App Signing SHA-1s added to the Firebase Android app; google-services.json re-downloaded.
+- Play Console: Data safety (name, email, photo, game stats; linked to the account; deletion
+  available in the app) and an account-deletion web link.
 - `gradlew bundleRelease` → AAB; README with build, test and run commands.
 - **Done when:** signed release AAB builds and runs.

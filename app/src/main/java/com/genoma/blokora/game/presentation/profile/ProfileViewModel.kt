@@ -9,6 +9,7 @@ import com.genoma.blokora.game.BlokoraApplication
 import com.genoma.blokora.game.account.AccountService
 import com.genoma.blokora.game.account.AccountState
 import com.genoma.blokora.game.account.CredentialUi
+import com.genoma.blokora.game.account.DeleteAccountResult
 import com.genoma.blokora.game.account.GoogleSignInResult
 import com.genoma.blokora.game.account.SignInProblem
 import com.genoma.blokora.game.data.PlayerStats
@@ -32,6 +33,8 @@ data class ProfileUiState(
     val photoFile: File? = null,
     val isSigningIn: Boolean = false,
     val problem: SignInProblem? = null,
+    val isDeleting: Boolean = false,
+    val deleteFailed: Boolean = false,
 )
 
 class ProfileViewModel(
@@ -40,16 +43,20 @@ class ProfileViewModel(
 ) : ViewModel() {
 
     private val signIn = MutableStateFlow(SignInStatus())
+    private val deletion = MutableStateFlow(DeletionStatus())
 
-    val uiState: StateFlow<ProfileUiState> = combine(accounts.account, statistics.stats, signIn) { account, stats, status ->
-        ProfileUiState(
-            account = account,
-            stats = stats,
-            photoFile = accounts.photoFile,
-            isSigningIn = status.busy,
-            problem = status.problem,
-        )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ProfileUiState())
+    val uiState: StateFlow<ProfileUiState> =
+        combine(accounts.account, statistics.stats, signIn, deletion) { account, stats, status, deleting ->
+            ProfileUiState(
+                account = account,
+                stats = stats,
+                photoFile = accounts.photoFile,
+                isSigningIn = status.busy,
+                problem = status.problem,
+                isDeleting = deleting.busy,
+                deleteFailed = deleting.failed,
+            )
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ProfileUiState())
 
     private val _signedOut = Channel<Unit>(Channel.CONFLATED)
 
@@ -77,7 +84,26 @@ class ProfileViewModel(
         }
     }
 
+    /** Deletes the account (after the player confirms with Google) and goes back to the login. */
+    fun deleteAccount(ui: CredentialUi) {
+        if (deletion.value.busy) return
+        deletion.value = DeletionStatus(busy = true)
+        viewModelScope.launch {
+            val result = try {
+                accounts.deleteAccount(ui)
+            } finally {
+                deletion.update { it.copy(busy = false) }
+            }
+            when (result) {
+                DeleteAccountResult.Deleted -> _signedOut.send(Unit)
+                DeleteAccountResult.Cancelled -> Unit
+                is DeleteAccountResult.Failed -> deletion.update { it.copy(failed = true) }
+            }
+        }
+    }
+
     private data class SignInStatus(val busy: Boolean = false, val problem: SignInProblem? = null)
+    private data class DeletionStatus(val busy: Boolean = false, val failed: Boolean = false)
 
     companion object {
         val Factory = viewModelFactory {

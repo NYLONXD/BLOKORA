@@ -24,7 +24,7 @@ import kotlin.math.sin
 /** BLOKORA's own line icons, drawn on a 24-unit grid with rounded 2-unit strokes. */
 enum class BlokoraIcon {
     Pause, Play, SoundOn, SoundOff, Settings, Home, Restart, Back, Crown, Close,
-    Profile, SignOut, Calendar, Shield, Chevron, Moon, Vibrate, Check,
+    Profile, SignOut, Calendar, Shield, Chevron, Moon, Vibrate, Check, Trash,
 }
 
 @Composable
@@ -198,6 +198,14 @@ private fun DrawScope.drawIcon(icon: BlokoraIcon, tint: Color) {
 
         BlokoraIcon.Check -> {
             drawPath(path { moveTo(5f * u, 12.5f * u); lineTo(10f * u, 17.5f * u); lineTo(19f * u, 7f * u) }, tint, style = stroke)
+        }
+
+        BlokoraIcon.Trash -> {
+            line(4f, 7f, 20f, 7f)
+            drawPath(path { moveTo(9f * u, 7f * u); lineTo(9.5f * u, 4f * u); lineTo(14.5f * u, 4f * u); lineTo(15f * u, 7f * u) }, tint, style = stroke)
+            drawPath(path { moveTo(6f * u, 7f * u); lineTo(7f * u, 20f * u); lineTo(17f * u, 20f * u); lineTo(18f * u, 7f * u) }, tint, style = stroke)
+            line(10f, 11f, 10f, 16f)
+            line(14f, 11f, 14f, 16f)
         }
     }
 }

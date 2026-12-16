@@ -1,5 +1,8 @@
 package com.genoma.blokora.game.account
 
+import com.genoma.blokora.game.data.StatisticsRepository
+import com.genoma.blokora.game.presentation.game.FakeStatisticsRepository
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -26,7 +29,9 @@ class FakeAccountRepository(initial: AccountState = AccountState.Undecided) : Ac
 }
 
 /** Answers every sign-in with [result]. */
-class FakeGoogleAuth(var result: GoogleSignInResult) : GoogleAuthClient {
+class FakeGoogleAuth(var result: GoogleSignInResult, signedInAs: String? = null) : GoogleAuthClient {
+    override var currentUserId: String? = signedInAs
+        private set
     var signIns = 0
         private set
     var signOuts = 0
@@ -34,13 +39,32 @@ class FakeGoogleAuth(var result: GoogleSignInResult) : GoogleAuthClient {
 
     override suspend fun signIn(ui: CredentialUi, now: Long): GoogleSignInResult {
         signIns++
+        (result as? GoogleSignInResult.Success)?.let { currentUserId = it.profile.id }
         return result
+    }
+
+    override suspend fun confirmIdentity(ui: CredentialUi): GoogleSignInResult = result
+
+    override suspend fun deleteUser(): SignInProblem? {
+        currentUserId = null
+        return null
     }
 
     override suspend fun signOut() {
         signOuts++
+        currentUserId = null
     }
 }
+
+/** An [AccountService] on fakes, with no cloud. */
+fun accountService(
+    repository: AccountRepository,
+    google: GoogleAuthClient,
+    photos: ProfilePhotos,
+    scope: CoroutineScope,
+    stats: StatisticsRepository = FakeStatisticsRepository(),
+    clock: () -> Long = System::currentTimeMillis,
+) = AccountService(repository, google, CloudSync(CloudStore.None, stats, { google.currentUserId }, scope), stats, photos, scope, clock)
 
 class FakeProfilePhotos(var succeeds: Boolean = true) : ProfilePhotos {
     override val file: File = File("profile_photo.png")
